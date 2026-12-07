@@ -22,54 +22,26 @@
       <button id="btn-apply-update" type="button" class="touch-target shrink-0 rounded-lg bg-slate-950 px-3 text-sm font-semibold text-white">Reload</button>
     </div>
 
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
+    <div class="page-wrap">
       <a href="#yardage-table" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-40 focus:bg-white focus:text-slate-950 focus:px-3 focus:py-2 focus:rounded-lg">Skip to yardage card</a>
 
-      <header class="no-print flex flex-col gap-4 mb-5">
-        <div class="flex flex-col gap-4">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-fairway-500 to-fairway-800 flex items-center justify-center shadow-lg shadow-fairway-950/50 border border-fairway-400/20 shrink-0" aria-hidden="true">
-              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 21V4m0 0l11 3.5L4 11m12 10a4 4 0 100-8 4 4 0 000 8z"/>
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Yardage Card</h1>
-                <span id="save-indicator" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-fairway-900/80 text-fairway-300 border border-fairway-700/60">
-                  <span id="save-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-                  <span id="save-text">Saved</span>
-                </span>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Trip yardages adjusted for elevation and temperature. Edit any cell. Use Tab, Enter, or the arrow keys.</p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <input type="file" id="csv-file-input" accept=".csv,text/csv" class="is-hidden" aria-hidden="true">
-            <input type="file" id="backup-file-input" accept=".json,application/json" class="is-hidden" aria-hidden="true">
-            <button id="btn-import" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Import CSV</button>
-            <button id="btn-export" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Export CSV</button>
-            <button id="btn-backup" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Backup</button>
-            <button id="btn-restore" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Restore</button>
-            <button id="btn-pdf" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-fairway-600 hover:bg-fairway-500 text-white border border-fairway-500/50">PDF card</button>
-            <button id="btn-print" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Print</button>
-            <button id="btn-clear" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-800">Clear</button>
-          </div>
+      <header class="app-header no-print">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 21V4m0 0l11 3.5L4 11m12 10a4 4 0 100-8 4 4 0 000 8z"/>
+          </svg>
         </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 rounded-xl">
-          <div class="flex items-center gap-2 min-w-0 flex-wrap">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 shrink-0">Profiles</span>
-            <div id="profile-tabs-list" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Golfer profiles"></div>
-            <button id="btn-add-profile" type="button" class="touch-target inline-flex items-center gap-1 px-2.5 rounded-lg text-xs font-medium text-slate-300 hover:text-fairway-300 bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80">New</button>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-semibold tracking-tight text-white">Yardage Book</h1>
+            <span id="save-indicator" class="save-pill">
+              <span id="save-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+              <span id="save-text">Saved</span>
+            </span>
           </div>
-          <div class="flex items-center gap-2 min-w-0">
-            <label for="profile-name-input" class="text-[11px] font-medium text-slate-400 shrink-0">Active name</label>
-            <input id="profile-name-input" type="text" maxlength="24" placeholder="Profile name" autocomplete="off" class="min-h-[44px] bg-slate-950/90 border border-slate-700 focus:border-fairway-500 focus:outline-none rounded-lg px-3 text-sm font-medium text-white placeholder-slate-500 w-full sm:w-44">
-            <button id="btn-delete-profile" type="button" class="touch-target is-hidden inline-flex items-center justify-center rounded-lg bg-slate-950/80 border border-slate-800 text-slate-300 hover:text-rose-300 hover:border-rose-800/60 px-3" aria-label="Delete active golfer profile">Delete</button>
-          </div>
+          <p id="header-profile" class="text-sm text-slate-300 truncate">Profile 1</p>
         </div>
+        <button id="btn-more" type="button" class="ui-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="more-sheet">Menu</button>
       </header>
 
       <div class="print-sheet">
@@ -80,7 +52,7 @@
                 <h2 id="card-main-title" class="text-sm sm:text-base font-semibold text-white tracking-wide uppercase truncate">YARDAGE CARD</h2>
                 <span id="card-profile-badge" class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-fairway-800/80 text-fairway-200 border border-fairway-600/40 whitespace-nowrap">Profile 1</span>
               </div>
-              <p class="no-print text-[11px] sm:text-xs text-fairway-300/80 mt-0.5">All distances in yards. The Gap column shows club-to-club full-swing gapping.</p>
+              <p class="no-print text-xs text-fairway-200/90 mt-0.5">Yards for this trip. Gap is the full-swing difference.</p>
             </div>
             <div id="print-conditions-chip" class="print-conditions-chip" aria-hidden="true">
               <span id="print-conditions-line1" class="print-conditions-line1">0 ft · 70°F</span>
@@ -88,106 +60,123 @@
             </div>
           </div>
 
-          <section class="no-print px-3 sm:px-5 py-3 border-b border-slate-800/90 space-y-3" aria-label="Trip conditions">
-            <div class="flex flex-wrap items-end gap-2">
-              <div class="flex flex-col gap-1 min-w-0">
-                <label for="course-preset-select" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Saved course</label>
-                <select id="course-preset-select" class="course-select min-h-[44px] bg-slate-950/90 border border-slate-700 focus:border-fairway-500 focus:outline-none rounded-lg pl-2.5 pr-8 text-sm font-medium text-white"></select>
-              </div>
-              <button id="btn-edit-presets" type="button" class="touch-target px-3 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Edit courses</button>
-              <div class="flex flex-col gap-1">
-                <label for="elevation-input" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Elevation</label>
-                <div class="flex items-center gap-1">
-                  <input id="elevation-input" type="number" inputmode="numeric" min="-1500" max="20000" step="1" class="min-h-[44px] w-28 bg-slate-950/90 border border-slate-700 focus:border-fairway-500 focus:outline-none rounded-lg px-3 text-sm font-mono text-white">
-                  <span class="text-xs text-slate-400">ft</span>
-                </div>
-              </div>
+          <section class="trip no-print" aria-labelledby="trip-heading">
+            <h3 id="trip-heading" class="trip-title">Trip conditions</h3>
+            <div class="trip-line">
+              <label class="trip-k" for="course-preset-select">Course</label>
+              <select id="course-preset-select" class="field grow course-select"></select>
+              <button id="btn-edit-presets" type="button" class="ui-btn">Edit</button>
             </div>
-
-            <form id="place-form" class="space-y-2">
-              <label for="place-search" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Trip course or town</label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input id="place-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search Bandon, Pinehurst, Denver…" class="min-h-[44px] flex-1 bg-slate-950/90 border border-slate-700 focus:border-fairway-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder-slate-500">
-                <button id="btn-search-place" type="submit" class="touch-target px-3 rounded-lg text-sm font-medium bg-fairway-600 hover:bg-fairway-500 text-white">Search</button>
-                <button id="btn-use-location" type="button" class="touch-target px-3 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Use my location</button>
-              </div>
-              <p id="trip-place-label" class="text-xs text-slate-300"></p>
-              <ul id="place-results" class="is-hidden space-y-2" role="list" aria-label="Place search results"></ul>
-              <p class="text-[11px] leading-relaxed text-slate-500">Search sends the place name, and location sends coordinates, to Open-Meteo to look up elevation. Forecast sends that place and the round date. This app has no account and no server of its own. Offline, type elevation and temperature yourself.</p>
-            </form>
-
-            <div class="flex flex-wrap items-end gap-2">
-              <div class="flex flex-col gap-1 min-w-[12rem] flex-1">
-                <label for="temp-slider" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Temperature</label>
-                <div class="flex items-center gap-2">
-                  <input id="temp-slider" type="range" min="20" max="120" step="1" value="70" class="w-full accent-amber-400">
-                  <span id="temp-value-display" class="tabular-nums font-mono text-sm font-semibold text-slate-200 w-14 text-right">70°F</span>
-                </div>
-              </div>
-              <button id="btn-reset-temp" type="button" class="touch-target invisible px-3 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 border border-slate-700">70°</button>
-              <div class="flex flex-col gap-1">
-                <label for="forecast-date" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Round date</label>
-                <input id="forecast-date" type="date" class="min-h-[44px] bg-slate-950/90 border border-slate-700 focus:border-fairway-500 focus:outline-none rounded-lg px-3 text-sm text-white">
-              </div>
-              <button id="btn-forecast" type="button" class="touch-target px-3 rounded-lg text-sm font-medium bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">Use forecast temp</button>
+            <div class="trip-line">
+              <label class="trip-k" for="elevation-input">Elev</label>
+              <input id="elevation-input" type="number" inputmode="numeric" min="-1500" max="20000" step="1" class="field elev-field">
+              <span class="unit">ft</span>
             </div>
-
-            <p id="conditions-model" class="text-xs leading-relaxed text-slate-300">Carry model: +1.16% per 1,000 ft and +1% per 10°F from 70°F.</p>
-            <p id="conditions-boost-badge" class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-slate-950/60 text-slate-400 border border-slate-800">+0.0% net carry</p>
+            <div class="trip-line">
+              <label class="trip-k" for="temp-slider">Temp</label>
+              <input id="temp-slider" type="range" min="20" max="120" step="1" value="70" class="temp-slider">
+              <span id="temp-value-display" class="temp-readout">70°F</span>
+              <button id="btn-reset-temp" type="button" class="ui-btn">70°</button>
+            </div>
+            <p id="conditions-model" class="trip-model">Carry model: +1.16% per 1,000 ft and +1% per 10°F from 70°F.</p>
+            <p id="conditions-boost-badge" class="trip-net">+0.0% net carry</p>
+            <details class="trip-more">
+              <summary>Place, location, and forecast</summary>
+              <form id="place-form" class="trip-form">
+                <div class="trip-line">
+                  <label class="trip-k" for="place-search">Place</label>
+                  <input id="place-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="Course or town" class="field grow">
+                  <button id="btn-search-place" type="submit" class="ui-btn ui-btn-primary">Search</button>
+                </div>
+                <button id="btn-use-location" type="button" class="ui-btn ui-btn-block">Use my location</button>
+                <p id="trip-place-label" class="trip-note"></p>
+                <ul id="place-results" class="is-hidden space-y-2" role="list" aria-label="Place search results"></ul>
+                <p class="trip-fine">Search and location send the place or coordinates to Open-Meteo. Forecast sends the place and date. Offline, type elevation and temperature. Nothing is stored on a server.</p>
+              </form>
+              <div class="trip-line">
+                <label class="trip-k" for="forecast-date">Date</label>
+                <input id="forecast-date" type="date" class="field grow">
+                <button id="btn-forecast" type="button" class="ui-btn ui-btn-warm">Forecast</button>
+              </div>
+            </details>
           </section>
 
-          <form id="lookup-form" class="no-print px-3 sm:px-5 py-3 border-b border-slate-800/90 space-y-2" aria-label="What club for a target distance">
-            <label for="lookup-yards" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">What club for this distance?</label>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="lookup-yards" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="150" class="min-h-[44px] w-28 bg-slate-950/90 border border-slate-700 focus:border-fairway-500 focus:outline-none rounded-lg px-3 text-sm font-mono text-white">
-              <span class="text-sm text-slate-400">yards</span>
-              <button id="btn-lookup" type="submit" class="touch-target px-3 rounded-lg text-sm font-medium bg-fairway-600 hover:bg-fairway-500 text-white">Look up</button>
-            </div>
-            <p id="lookup-result" class="text-sm text-slate-100 whitespace-pre-line min-h-[1.25rem]" aria-live="polite"></p>
+          <form id="lookup-form" class="lookup-bar no-print" aria-label="What club for a target distance">
+            <label class="trip-k" for="lookup-yards">Club for</label>
+            <input id="lookup-yards" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="150" class="field lookup-field">
+            <span class="unit">yd</span>
+            <button id="btn-lookup" type="submit" class="ui-btn ui-btn-primary">Look up</button>
+            <p id="lookup-result" class="lookup-result" aria-live="polite"></p>
           </form>
 
           <div class="table-scroll-wrap overflow-x-auto">
             <table class="w-full table-fixed text-left border-collapse" id="yardage-table">
               <caption class="sr-only">Condition-adjusted yardages for the active golfer. Columns are club, tee, full, gap, contact, and flighted.</caption>
               <thead>
-                <tr class="bg-slate-900/95 border-b border-slate-800 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  <th scope="col" data-col-key="club" class="py-3 px-1 w-[34%] text-center">Club</th>
-                  <th scope="col" data-col-key="tee" class="py-3 px-1 w-[13%] text-center">
-                    <span class="block text-slate-200">Tee</span>
-                    <span class="no-print block text-[10px] font-normal normal-case text-slate-500">Pegged</span>
-                  </th>
-                  <th scope="col" data-col-key="full" class="py-3 px-1 w-[14%] text-center bg-fairway-950/30">
-                    <span class="block text-fairway-300">Full</span>
-                    <span class="no-print block text-[10px] font-normal normal-case text-fairway-500/80">Stock</span>
-                  </th>
-                  <th scope="col" data-col-key="gap" class="py-3 px-1 w-[13%] text-center">
-                    <span class="block text-slate-300">Gap</span>
-                    <span class="no-print block text-[10px] font-normal normal-case text-slate-500">Full Δ</span>
-                  </th>
-                  <th scope="col" data-col-key="contact" class="py-3 px-1 w-[13%] text-center">
-                    <span class="block text-slate-200">Contact</span>
-                    <span class="no-print block text-[10px] font-normal normal-case text-slate-500">3/4</span>
-                  </th>
-                  <th scope="col" data-col-key="flighted" class="py-3 px-1 w-[13%] text-center">
-                    <span class="block text-slate-200">Flighted</span>
-                    <span class="no-print block text-[10px] font-normal normal-case text-slate-500">Low</span>
-                  </th>
+                <tr>
+                  <th scope="col" data-col-key="club">Club</th>
+                  <th scope="col" data-col-key="tee">Tee</th>
+                  <th scope="col" data-col-key="full">Full</th>
+                  <th scope="col" data-col-key="gap">Gap</th>
+                  <th scope="col" data-col-key="contact"><span class="sr-only">Contact, three-quarter</span><span aria-hidden="true">3/4</span></th>
+                  <th scope="col" data-col-key="flighted"><span class="sr-only">Flighted, low or knockdown</span><span aria-hidden="true">Low</span></th>
                 </tr>
               </thead>
               <tbody id="yardage-tbody" class="divide-y divide-slate-800/70 text-sm"></tbody>
             </table>
           </div>
 
-          <footer class="no-print bg-slate-950/60 px-4 sm:px-6 py-3.5 border-t border-slate-800 flex flex-col gap-2 text-xs text-slate-400">
-            <div class="flex flex-wrap items-center gap-4">
-              <span>Clubs configured: <strong id="stat-configured" class="text-slate-200 font-mono">0 / 12</strong></span>
-              <span>Avg iron/wedge full gap: <strong id="stat-avg-gap" class="text-fairway-400 font-mono">—</strong></span>
-            </div>
-            <p id="gap-legend">Gap words, not just colors: good is 10–16 yards, tight is under 10, wide is over 16, and overlap means the next club carries farther. Driver, woods, and hybrids are left out of the average. Wedges such as Pw, Gw, and Aw are included.</p>
-            <p class="text-slate-500">Stored on this device. Backup saves every profile, course, and setting.</p>
+          <footer class="card-foot no-print">
+            <p><strong id="stat-configured" class="text-slate-200 font-mono">0 / 12</strong> clubs · avg iron/wedge gap <strong id="stat-avg-gap" class="text-fairway-300 font-mono">—</strong></p>
+            <p id="gap-legend">Good is 10–16 yards, tight is under 10, wide is over 16, overlap means the next club carries farther. Driver, woods, and hybrids are left out. Pw, Gw, and Aw count.</p>
           </footer>
         </main>
       </div>
+    </div>
+  </div>
+
+  <div id="more-sheet" class="modal-overlay sheet-overlay is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="more-title">
+    <div class="modal-panel sheet-panel" tabindex="-1">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="more-title">Menu</h2>
+        <button id="more-sheet-close" type="button" class="ui-btn" data-initial-focus>Close</button>
+      </div>
+
+      <section class="menu-section" aria-labelledby="menu-golfer">
+        <h3 id="menu-golfer">Golfer</h3>
+        <div id="profile-tabs-list" class="profile-tabs" role="tablist" aria-label="Golfer profiles"></div>
+        <div class="trip-line">
+          <label class="trip-k" for="profile-name-input">Name</label>
+          <input id="profile-name-input" type="text" maxlength="24" placeholder="Profile name" autocomplete="off" class="field grow">
+        </div>
+        <div class="menu-grid">
+          <button id="btn-add-profile" type="button" class="ui-btn">New golfer</button>
+          <button id="btn-delete-profile" type="button" class="ui-btn ui-btn-danger is-hidden" aria-label="Delete active golfer profile">Delete golfer</button>
+        </div>
+      </section>
+
+      <section class="menu-section" aria-labelledby="menu-card">
+        <h3 id="menu-card">Yardage card</h3>
+        <div class="menu-grid">
+          <button id="btn-pdf" type="button" class="ui-btn ui-btn-primary">PDF card</button>
+          <button id="btn-print" type="button" class="ui-btn">Print</button>
+          <button id="btn-clear" type="button" class="ui-btn ui-btn-danger">Clear bag</button>
+        </div>
+      </section>
+
+      <section class="menu-section" aria-labelledby="menu-files">
+        <h3 id="menu-files">Files on this device</h3>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="is-hidden" aria-hidden="true">
+        <input type="file" id="backup-file-input" accept=".json,application/json" class="is-hidden" aria-hidden="true">
+        <div class="menu-grid">
+          <button id="btn-import" type="button" class="ui-btn">Import CSV</button>
+          <button id="btn-export" type="button" class="ui-btn">Export CSV</button>
+          <button id="btn-backup" type="button" class="ui-btn">Backup</button>
+          <button id="btn-restore" type="button" class="ui-btn">Restore</button>
+        </div>
+        <p class="trip-fine">Backup saves every profile, course, and setting. CSV replaces only the active bag, after you confirm.</p>
+      </section>
     </div>
   </div>
 

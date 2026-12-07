@@ -136,8 +136,16 @@
       }
     };
     document.addEventListener("keydown", modal._onKey);
+    syncModalInert();
     const initial = modal.querySelector("[data-initial-focus]") || modal.querySelector(".modal-panel");
     if (initial) initial.focus();
+  }
+
+  function syncModalInert() {
+    const open = [...document.querySelectorAll(".modal-overlay")].filter((el) => !el.classList.contains("is-hidden"));
+    document.querySelectorAll(".modal-overlay").forEach((el) => {
+      el.inert = open.length > 0 && el !== open[open.length - 1];
+    });
   }
 
   function closeModal(modal) {
@@ -149,6 +157,11 @@
       document.body.classList.remove("overflow-hidden");
       const app = $("app");
       if (app) app.inert = false;
+    }
+    syncModalInert();
+    if (modal.id === "more-sheet") {
+      const moreBtn = $("btn-more");
+      if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
     }
     const prev = modal._previouslyFocused;
     if (prev && typeof prev.focus === "function") prev.focus();
@@ -232,15 +245,7 @@
   }
 
   function fitCourseSelectToText() {
-    if (!coursePresetSelect) return;
-    const selected = coursePresetSelect.options[coursePresetSelect.selectedIndex];
-    const label = selected ? selected.textContent : "Course";
-    const canvas = fitCourseSelectToText.canvas || (fitCourseSelectToText.canvas = document.createElement("canvas"));
-    const context = canvas.getContext("2d");
-    context.font = window.getComputedStyle(coursePresetSelect).font;
-    const textWidth = context.measureText(label).width;
-    const maxWidth = Math.max(160, Math.min(420, window.innerWidth - 48));
-    coursePresetSelect.style.width = `${Math.min(maxWidth, Math.ceil(textWidth + 48))}px`;
+    if (coursePresetSelect) coursePresetSelect.style.width = "";
   }
 
   function renderCoursePresets() {
@@ -270,10 +275,10 @@
   function renderTripLabel() {
     const trip = appState.settings && appState.settings.tripLocation;
     if (!trip) {
-      tripPlaceLabel.textContent = "Trip place: not set. Search for a course or town, or use your location.";
+      tripPlaceLabel.textContent = "No trip place yet.";
       return;
     }
-    tripPlaceLabel.textContent = `Trip place: ${trip.label} · ${L.formatFeet(trip.elevationFt)} ft. Forecast uses this place.`;
+    tripPlaceLabel.textContent = `${trip.label} · ${L.formatFeet(trip.elevationFt)} ft`;
   }
 
   function syncConditionsUI() {
@@ -285,20 +290,18 @@
     tempSlider.value = String(Math.round(temp));
     tempValueDisplay.textContent = `${Math.round(temp)}°F`;
     const atBase = Math.round(temp) === L.BASE_TEMP_F;
-    btnResetTemp.classList.toggle("invisible", atBase);
+    btnResetTemp.classList.toggle("is-quiet", atBase);
     btnResetTemp.disabled = atBase;
     btnResetTemp.setAttribute("aria-hidden", atBase ? "true" : "false");
-    tempValueDisplay.className = atBase
-      ? "tabular-nums font-mono text-sm font-semibold text-slate-200 w-14 text-right"
-      : (temp > L.BASE_TEMP_F
-        ? "tabular-nums font-mono text-sm font-semibold text-amber-300 w-14 text-right"
-        : "tabular-nums font-mono text-sm font-semibold text-sky-300 w-14 text-right");
+    tempValueDisplay.classList.toggle("is-warm", !atBase && temp > L.BASE_TEMP_F);
+    tempValueDisplay.classList.toggle("is-cool", !atBase && temp < L.BASE_TEMP_F);
     if (document.activeElement !== elevationInput) elevationInput.value = String(Math.round(elev));
     const parts = L.conditionsBreakdown(elev, temp);
     const net = parts.netPct;
-    conditionsModel.textContent = L.modelDetail(elev, temp);
+    conditionsModel.textContent = `${L.modelRateLabel()}. Elevation ${L.formatSignedPercent(parts.elevationPct)}, temperature ${L.formatSignedPercent(parts.temperaturePct)}.`;
     conditionsBoostBadge.textContent = `${L.formatSignedPercent(net)} net carry`;
-    conditionsBoostBadge.className = elev === 0 && Math.round(temp) === L.BASE_TEMP_F ? BADGE_IDLE : (net >= 0 ? BADGE_UP : BADGE_DOWN);
+    conditionsBoostBadge.classList.toggle("is-up", net > 0.05);
+    conditionsBoostBadge.classList.toggle("is-down", net < -0.05);
     cardMainTitle.textContent = L.courseTitle({
       elevation: elev,
       selectedCourseId: profile.selectedCourseId,
@@ -328,9 +331,7 @@
       btn.textContent = name;
       const isActive = i === idx;
       btn.setAttribute("aria-selected", isActive ? "true" : "false");
-      btn.className = isActive
-        ? "min-h-[44px] px-3 rounded-lg text-xs font-semibold bg-fairway-600 text-white border border-fairway-500/60"
-        : "min-h-[44px] px-3 rounded-lg text-xs font-medium bg-slate-950/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800";
+      btn.className = isActive ? "ui-btn ui-btn-primary" : "ui-btn";
       btn.addEventListener("click", () => {
         if (appState.activeProfile === i) return;
         appState.activeProfile = i;
@@ -341,9 +342,11 @@
       });
       profileTabsList.appendChild(btn);
     });
-    const activeName = appState.profiles[idx].name || `Golfer ${idx + 1}`;
-    profileNameInput.value = activeName;
-    cardProfileBadge.textContent = activeName.trim() || `Golfer ${idx + 1}`;
+    const activeName = (appState.profiles[idx].name || "").trim() || `Golfer ${idx + 1}`;
+    profileNameInput.value = appState.profiles[idx].name || "";
+    cardProfileBadge.textContent = activeName;
+    const headerProfile = $("header-profile");
+    if (headerProfile) headerProfile.textContent = activeName;
     btnDeleteProfile.classList.toggle("is-hidden", appState.profiles.length < 2);
     syncConditionsUI();
   }
@@ -469,9 +472,8 @@
       tr.className = "hover:bg-slate-800/40";
       const tdClub = document.createElement("td");
       tdClub.dataset.colKey = "club";
-      tdClub.className = "py-2 px-0.5 text-center align-top";
       const clubWrap = document.createElement("div");
-      clubWrap.className = "flex flex-col items-center gap-1";
+      clubWrap.className = "club-cell";
       const clubInput = document.createElement("input");
       clubInput.type = "text";
       clubInput.value = row.club || "";
@@ -483,9 +485,9 @@
       clubInput.dataset.field = "club";
       clubInput.dataset.baseLabel = `Club name row ${rowIdx + 1}`;
       clubInput.setAttribute("aria-label", clubInput.dataset.baseLabel);
-      clubInput.className = "cell-input min-h-[44px] w-full text-center bg-transparent hover:bg-slate-800/80 focus:bg-slate-950 border border-transparent focus:border-fairway-500 rounded-lg px-1 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none";
+      clubInput.className = "cell-input cell-club";
       const actions = document.createElement("div");
-      actions.className = "no-print flex items-center justify-center";
+      actions.className = "row-actions no-print";
       const clubName = (row.club || "").trim() || `row ${rowIdx + 1}`;
       actions.append(
         iconButton("insert", rowIdx, `Insert club below ${clubName}`, PLUS_SVG),
@@ -505,14 +507,11 @@
         const td = document.createElement("td");
         td.dataset.colKey = col.key;
         if (col.gap) {
-          td.className = "py-2 px-1 text-center align-middle";
           td.dataset.gapRow = String(rowIdx);
           tr.appendChild(td);
           return;
         }
-        td.className = col.full
-          ? "py-2 px-1 text-center align-top bg-fairway-950/25"
-          : "py-2 px-1 text-center align-top";
+        if (col.full) td.classList.add("yardage-full");
         const input = document.createElement("input");
         input.type = "text";
         input.inputMode = "numeric";
@@ -525,9 +524,7 @@
         input.dataset.field = col.key;
         input.dataset.baseLabel = `${row.club || "Club"} ${SHOT_LABEL[col.key]} yardage`;
         input.setAttribute("aria-label", input.dataset.baseLabel);
-        input.className = col.full
-          ? "cell-input tabular-nums font-mono min-h-[44px] w-full text-center bg-transparent hover:bg-fairway-900/40 focus:bg-slate-950 border border-transparent focus:border-fairway-400 rounded-lg text-sm font-bold text-fairway-200 placeholder-slate-600 focus:outline-none"
-          : "cell-input tabular-nums font-mono min-h-[44px] w-full text-center bg-transparent hover:bg-slate-800/80 focus:bg-slate-950 border border-transparent focus:border-fairway-500 rounded-lg text-sm font-medium text-slate-200 placeholder-slate-600 focus:outline-none";
+        input.className = col.full ? "cell-input cell-num cell-full" : "cell-input cell-num";
         td.appendChild(input);
         tr.appendChild(td);
       });
@@ -541,12 +538,17 @@
   function iconButton(action, rowIdx, label, svg) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "touch-target no-print inline-flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800";
+    btn.className = "touch-target row-action-btn";
     btn.dataset.action = action;
     btn.dataset.row = String(rowIdx);
     btn.setAttribute("aria-label", label);
-    btn.title = label;
-    btn.innerHTML = svg;
+    btn.tabIndex = -1;
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = svg;
+    const text = document.createElement("span");
+    text.textContent = action === "insert" ? "Insert below" : "Remove";
+    btn.append(icon, text);
     return btn;
   }
 
@@ -1011,7 +1013,14 @@
   }
 
   function wireEvents() {
-    [confirmModal, presetsModal, locationModal, forecastModal].forEach(bindBackdrop);
+    const moreSheet = $("more-sheet");
+    [confirmModal, presetsModal, locationModal, forecastModal, moreSheet].forEach(bindBackdrop);
+    moreSheet._onDismiss = () => closeModal(moreSheet);
+    $("btn-more").addEventListener("click", () => {
+      $("btn-more").setAttribute("aria-expanded", "true");
+      openModal(moreSheet);
+    });
+    $("more-sheet-close").addEventListener("click", () => closeModal(moreSheet));
     presetsModal._onDismiss = () => closeModal(presetsModal);
     locationModal._onDismiss = () => closeModal(locationModal);
     forecastModal._onDismiss = () => closeModal(forecastModal);
@@ -1066,6 +1075,21 @@
         } else if (event.key === "ArrowLeft" && colIdx > 0) {
           focusCell(rowIdx, EDITABLE_FIELDS[colIdx - 1], "end");
         }
+      }
+    });
+
+    tbody.addEventListener("focusin", (event) => {
+      const input = event.target.closest("input[data-row]");
+      if (!input) return;
+      tbody.querySelectorAll("tr.is-row-active").forEach((row) => row.classList.remove("is-row-active"));
+      input.closest("tr").classList.add("is-row-active");
+    });
+    tbody.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("button[data-action]")) event.preventDefault();
+    });
+    document.addEventListener("focusin", (event) => {
+      if (!tbody.contains(event.target)) {
+        tbody.querySelectorAll("tr.is-row-active").forEach((row) => row.classList.remove("is-row-active"));
       }
     });
 
