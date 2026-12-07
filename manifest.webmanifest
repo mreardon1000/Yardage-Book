@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Golf Yardage Book",
   "short_name": "Yardage Book",
-  "description": "Golf yardage card and gapping matrix",
+  "description": "Condition-adjusted golf yardages for a trip: elevation, temperature, and club gapping.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -27,6 +27,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

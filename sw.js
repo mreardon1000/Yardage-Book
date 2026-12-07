@@ -1,11 +1,26 @@
-const CACHE_NAME = "yardage-book-pwa-v4";
+/* Keep APP_BUILD in sync with js/app.js. Network-first for the app shell so an open
+   install can pick up a new version; fonts and icons stay cache-first. */
+const APP_BUILD = "2026-12-07-v5";
+const CACHE_NAME = "yardage-book-pwa-v5";
 const APP_SHELL = [
-  "./",
   "./index.html",
+  "./styles.css",
   "./manifest.webmanifest",
+  "./js/logic.js",
+  "./js/pdf.js",
+  "./js/app.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/icon-512-maskable.png"
+  "./icons/icon-512-maskable.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-1024.png",
+  "./fonts/inter-400.woff2",
+  "./fonts/inter-500.woff2",
+  "./fonts/inter-600.woff2",
+  "./fonts/inter-700.woff2",
+  "./fonts/ibm-plex-mono-500.woff2",
+  "./fonts/ibm-plex-mono-600.woff2",
+  "./fonts/ibm-plex-mono-700.woff2"
 ];
 
 self.addEventListener("install", (event) => {
@@ -21,51 +36,77 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: "window" }))
+      .then((clients) => {
+        clients.forEach((client) => client.postMessage({ type: "VERSION", build: APP_BUILD }));
+      })
   );
 });
+
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type === "SKIP_WAITING") self.skipWaiting();
+  if (data.type === "GET_VERSION" && event.source) {
+    event.source.postMessage({ type: "VERSION", build: APP_BUILD });
+  }
+});
+
+function isAppCode(url) {
+  return (
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".webmanifest")
+  );
+}
+
+async function fetchFresh(request) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    return await fetch(request, { cache: "no-cache", signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cacheKey = request.mode === "navigate" ? "./index.html" : request;
+  try {
+    const response = await fetchFresh(request);
+    if (response && response.ok && response.type === "basic") {
+      await cache.put(cacheKey, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = await cache.match(cacheKey) || await cache.match("./index.html") || await cache.match("index.html");
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response && response.ok && response.type === "basic") {
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // App files: cache-first so the yardage book opens without a connection.
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        });
-      })
-    );
+  if (request.mode === "navigate" || isAppCode(url)) {
+    event.respondWith(networkFirst(request));
     return;
   }
-
-  // Best-effort runtime caching for the app's Tailwind CDN and Google Fonts.
-  // These are external dependencies; first launch needs internet access.
-  if (url.hostname === "cdn.tailwindcss.com" ||
-      url.hostname === "fonts.googleapis.com" ||
-      url.hostname === "fonts.gstatic.com") {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(request);
-        try {
-          const response = await fetch(request);
-          if (response && (response.ok || response.type === "opaque")) {
-            cache.put(request, response.clone());
-          }
-          return response;
-        } catch (error) {
-          if (cached) return cached;
-          throw error;
-        }
-      })
-    );
-  }
+  event.respondWith(cacheFirst(request));
 });
